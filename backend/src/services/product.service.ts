@@ -1,5 +1,5 @@
 import * as productRepository from '../repositories/product.repository';
-import { NotFoundError, NotImplementedError } from '../errors';
+import { NotFoundError } from '../errors';
 import type { Product } from '../types/product';
 import type { CreateProductInput, UpdateProductInput } from '../validators/product.validators';
 
@@ -38,17 +38,45 @@ export function deleteProduct(id: number): void {
   }
 }
 
-/**
- * TASK A — implement this method.
- *
- * Apply a partial update to an existing product: only the fields present in
- * `input` should change, and each provided field must satisfy the same rules as
- * on create (already enforced by `updateProductSchema`). Throw `NotFoundError` if
- * no product with the given id exists, and return the updated product.
- *
- * The `updateCustomer` method in customer.service.ts is the reference to follow.
- * After implementing, unskip the two tests in tests/productService.test.ts.
- */
-export function updateProduct(_id: number, _input: UpdateProductInput): Product {
-  throw new NotImplementedError('updateProduct is not implemented yet (Task A)');
+export function updateProduct(id: number, input: UpdateProductInput): Product {
+  // Check if product exists
+  const existingProduct = productRepository.findById(id);
+  if (!existingProduct) {
+    throw new NotFoundError(`Product ${id} not found`);
+  }
+
+  // Build update object with only provided fields
+  const updateData: Partial<Product> = {};
+  
+  if (input.name !== undefined) {
+    updateData.name = input.name;
+  }
+  if (input.price !== undefined) {
+    updateData.price = input.price;
+  }
+  if (input.stock !== undefined) {
+    updateData.stock = input.stock;
+  }
+
+  // Update and return
+  return productRepository.update(id, updateData);
+}
+
+export function adjustStock(id: number, delta: number, reason: string): Product {
+  // Check if product exists
+  const product = productRepository.findById(id);
+  if (!product) {
+    throw new NotFoundError(`Product ${id} not found`);
+  }
+
+  // Calculate new stock
+  const newStock = product.stock + delta;
+
+  // Check if stock would go negative
+  if (newStock < 0) {
+    throw new Error('INSUFFICIENT_STOCK');
+  }
+
+  // Update stock
+  return productRepository.update(id, { stock: newStock });
 }

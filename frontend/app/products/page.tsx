@@ -16,14 +16,23 @@ export default function ProductsPage() {
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<Product | null>(null);
   const [adjustingStock, setAdjustingStock] = useState<Product | null>(null);
-  // Bumping this key remounts (and so clears) the create form after a successful add.
   const [createFormKey, setCreateFormKey] = useState(0);
 
   const loadProducts = useCallback(async () => {
-    setProducts(await productsApi.list(search));
+    console.log('🔍 loadProducts called, search:', search);
+    try {
+      const response = await productsApi.list(search);
+      console.log('✅ API Response:', response);
+      // Directly set response as array, not response.data
+      setProducts(Array.isArray(response) ? response : response.data || []);
+    } catch (error) {
+      console.error('❌ Failed to load products:', error);
+      setProducts([]);
+    }
   }, [search]);
 
   useEffect(() => {
+    console.log('🔄 useEffect triggered');
     void loadProducts();
   }, [loadProducts]);
 
@@ -87,30 +96,31 @@ export default function ProductsPage() {
         </div>
 
         <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-          {products.map((product) => (
-            <li key={product.id} className="flex items-center justify-between px-4 py-3">
-              <div className="flex flex-col">
-                <span className="font-medium text-slate-900">{product.name}</span>
-                <span className="text-sm text-slate-600">
-                  {formatCurrency(product.price)} · {product.stock} in stock
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="secondary" onClick={() => setEditing(product)}>
-                  Edit
-                </Button>
-                <Button variant="secondary" onClick={() => setAdjustingStock(product)}>
-                  Adjust Stock
-                </Button>
-                <Button variant="danger" onClick={() => handleDelete(product)}>
-                  Delete
-                </Button>
-              </div>
-            </li>
-          ))}
-          {products.length === 0 ? (
+          {products && products.length > 0 ? (
+            products.map((product) => (
+              <li key={product.id} className="flex items-center justify-between px-4 py-3">
+                <div className="flex flex-col">
+                  <span className="font-medium text-slate-900">{product.name}</span>
+                  <span className="text-sm text-slate-600">
+                    {formatCurrency(product.price)} · {product.stock} in stock
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="secondary" onClick={() => setEditing(product)}>
+                    Edit
+                  </Button>
+                  <Button variant="secondary" onClick={() => setAdjustingStock(product)}>
+                    Adjust Stock
+                  </Button>
+                  <Button variant="danger" onClick={() => handleDelete(product)}>
+                    Delete
+                  </Button>
+                </div>
+              </li>
+            ))
+          ) : (
             <li className="px-4 py-3 text-sm text-slate-500">No products found.</li>
-          ) : null}
+          )}
         </ul>
       </section>
 
@@ -120,7 +130,11 @@ export default function ProductsPage() {
         onSaved={() => void loadProducts()}
       />
 
-      <AdjustStockModal product={adjustingStock} onClose={() => setAdjustingStock(null)} />
+      <AdjustStockModal
+        product={adjustingStock}
+        onClose={() => setAdjustingStock(null)}
+        onAdjusted={() => void loadProducts()}
+      />
     </div>
   );
 }

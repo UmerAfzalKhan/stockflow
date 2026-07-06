@@ -3,6 +3,7 @@ import * as productController from '../controllers/product.controller';
 import { validateRequest } from '../middleware/validateRequest';
 import { idParamSchema } from '../validators/common.validators';
 import { createProductSchema, updateProductSchema } from '../validators/product.validators';
+import { adjustStockSchema } from '../validators/stock.validators';
 
 export const productRouter = Router();
 
@@ -12,7 +13,7 @@ productRouter.get('/:id', validateRequest(idParamSchema, 'params'), productContr
 productRouter.patch(
   '/:id',
   validateRequest(idParamSchema, 'params'),
-  validateRequest(updateProductSchema),
+  validateRequest(updateProductSchema, 'body'),
   productController.updateProduct,
 );
 productRouter.delete(
@@ -21,11 +22,9 @@ productRouter.delete(
   productController.deleteProduct,
 );
 
-// TASK B — wire the stock-adjustment endpoint here, e.g.:
-//   productRouter.post(
-//     '/:id/adjust-stock',
-//     validateRequest(idParamSchema, 'params'),
-//     validateRequest(adjustStockSchema),
-//     productController.adjustStock,
-//   );
-// See the README for the full specification.
+productRouter.post(
+  '/:id/adjust-stock',
+  validateRequest(idParamSchema, 'params'),
+  validateRequest(adjustStockSchema, 'body'),
+  productController.adjustStock,
+);
