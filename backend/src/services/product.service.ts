@@ -37,7 +37,7 @@ export function deleteProduct(id: number): void {
     throw new NotFoundError(`Product ${id} not found`);
   }
 }
-
+// task A 
 export function updateProduct(id: number, input: UpdateProductInput): Product {
   // Check if product exists
   const existingProduct = productRepository.findById(id);
@@ -64,6 +64,7 @@ export function updateProduct(id: number, input: UpdateProductInput): Product {
 
 export function adjustStock(id: number, delta: number, reason: string): Product {
   // Check if product exists
+  //task 2 (2)
   const product = productRepository.findById(id);
   if (!product) {
     throw new NotFoundError(`Product ${id} not found`);
@@ -71,7 +72,7 @@ export function adjustStock(id: number, delta: number, reason: string): Product 
 
   // Calculate new stock
   const newStock = product.stock + delta;
-
+//taskb (3)
   // Check if stock would go negative
   if (newStock < 0) {
     throw new Error('INSUFFICIENT_STOCK');

@@ -1,5 +1,5 @@
 {
-  "name": "discretelogix-assessment-frontend",
+  "name": "stockflow-frontend",
   "version": "1.0.0",
   "private": true,
   "description": "DiscreteLogix assessment — frontend (Next.js App Router + TypeScript + Tailwind)",

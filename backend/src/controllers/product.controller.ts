@@ -50,7 +50,8 @@ export function adjustStock(req: Request, res: Response, next: NextFunction): vo
       return;
     }
 
-    // Validate reason
+    // Validate reason 
+    //task b (1)
     if (!reason || reason.length < 3 || reason.length > 200) {
       res.status(400).json({
         error: {
@@ -63,7 +64,7 @@ export function adjustStock(req: Request, res: Response, next: NextFunction): vo
     }
 
     const updatedProduct = productService.adjustStock(id, delta, reason);
-    res.json(updatedProduct);
+    res.json(updatedProduct);//task b (3)
   } catch (error: any) {
     if (error.message === 'INSUFFICIENT_STOCK') {
       res.status(400).json({

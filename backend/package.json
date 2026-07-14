@@ -1,5 +1,5 @@
 {
-  "name": "discretelogix-assessment-backend",
+  "name": "stockflow-backend",
   "version": "1.0.0",
   "private": true,
   "description": "DiscreteLogix assessment — backend API (Express + TypeScript + SQLite)",
